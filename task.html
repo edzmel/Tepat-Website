@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>TEPAT - Tasks</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .page-header h2 {
+      font-size: 1.4rem;
+      margin: 0;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 5px;
+      background: white;
+      padding: 4px;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .filter-tab {
+      padding: 6px 14px;
+      border: none;
+      background: transparent;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      transition: var(--transition);
+    }
+
+    .filter-tab.active {
+      background: var(--accent-primary);
+      color: white;
+    }
+
+    .filter-tab:hover:not(.active) {
+      background: #f1f5f9;
+    }
+
+    .attachment-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .attachment-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: white;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      transition: var(--transition);
+    }
+
+    .attachment-item:hover {
+      background: #f8fafc;
+      border-color: var(--accent-primary);
+    }
+
+    .attachment-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .file-icon {
+      font-size: 1.2rem;
+    }
+
+    .file-name {
+      font-size: 0.85rem;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .attachment-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .download-btn {
+      background: var(--accent-primary);
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .download-btn:hover {
+      background: var(--accent-secondary);
+      transform: translateY(-2px);
+    }
+
+    .remove-file-btn {
+      background: #fee2e2;
+      color: var(--red);
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .remove-file-btn:hover {
+      background: var(--red);
+      color: white;
+    }
+
+    .no-files {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-style: italic;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .attachment-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .attachment-count {
+      font-size: 0.7rem;
+      font-weight: bold;
+      color: var(--text-muted);
+    }
+
+    .upload-zone {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .upload-zone input[type="file"] {
+      flex: 1;
+      font-size: 0.75rem;
+      padding: 8px;
+    }
+
+    .upload-zone button {
+      padding: 8px 16px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    /* Project Actions */
+    .project-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed #e2e8f0;
+    }
+
+    .complete-project-btn {
+      flex: 1;
+      background: linear-gradient(135deg, var(--green), #34d399);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: var(--transition);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .complete-project-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px -4px rgba(16, 185, 129, 0.4);
+    }
+
+    .reopen-project-btn {
+      flex: 1;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: var(--transition);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .reopen-project-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.4);
+    }
+
+    /* Completed Project Styling */
+    .folder.completed {
+      opacity: 0.85;
+      background: linear-gradient(135deg, #f0fdf4, white);
+      border: 2px solid var(--green);
+    }
+
+    .completed-badge {
+      display: inline-block;
+      background: var(--green);
+      color: white;
+      padding: 3px 10px;
+      border-radius: 50px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      margin-left: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state .icon {
+      font-size: 3rem;
+      margin-bottom: 15px;
+      opacity: 0.4;
+    }
+
+    .empty-state h3 {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .empty-state p {
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">TEPAT</div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="task.html">Tasks</a></li>
+      <li><a href="deadline.html">Deadlines</a></li>
+      <li><a href="insights.html">Insights</a></li>
+      <li><button id="logoutBtn" class="logout-btn">Logout</button></li>
+    </ul>
+  </nav>
+  <main class="page-content">
+    <div class="page-header">
+      <h2>Project Task Manager</h2>
+      <div class="filter-tabs">
+        <button class="filter-tab active" data-filter="active">Active Projects</button>
+        <button class="filter-tab" data-filter="completed">Completed</button>
+        <button class="filter-tab" data-filter="all">All Projects</button>
+      </div>
+    </div>
+    <div id="foldersContainer" class="folders-grid" style="margin-top:30px"></div>
+  </main>
+  
+  <script>
+    const PROJ_KEY = "tepat_projects";
+    const USER_KEY = "tepat_users";
+    const SESSION_KEY = "tepat_active_user";
+
+    const fetchD = (k) => JSON.parse(localStorage.getItem(k)) || [];
+    const saveD = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+    const user = localStorage.getItem(SESSION_KEY);
+    if (!user) window.location.href = "login.html";
+
+    let currentFilter = 'active';
+
+    document.getElementById("logoutBtn")?.addEventListener("click", () => {
+      localStorage.removeItem(SESSION_KEY);
+      window.location.href = "login.html";
+    });
+
+    // Filter tabs
+    document.querySelectorAll('.filter-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentFilter = tab.dataset.filter;
+        renderTasks();
+      });
+    });
+
+    // Attachment Functions
+    window.attachFile = (pid) => {
+      const fileInput = document.getElementById(`file-in-${pid}`);
+      const file = fileInput.files[0];
+      if (!file) return alert("Please select a file first!");
+
+      if (file.size > 2 * 1024 * 1024) return alert("File too large! Max 2MB.");
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        let projs = fetchD(PROJ_KEY);
+        const project = projs.find(p => p.id === pid);
+        
+        if (!project.attachments) project.attachments = [];
+        
+        project.attachments.push({
+          name: file.name,
+          data: e.target.result,
+          type: file.type
+        });
+        
+        saveD(PROJ_KEY, projs);
+        fileInput.value = '';
+        renderTasks();
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.removeFile = (pid, fileIndex) => {
+      if (!confirm("Remove this file?")) return;
+      let projs = fetchD(PROJ_KEY);
+      const project = projs.find(p => p.id === pid);
+      project.attachments.splice(fileIndex, 1);
+      saveD(PROJ_KEY, projs);
+      renderTasks();
+    };
+
+    // Project Completion Functions
+    window.completeProject = (pid) => {
+      if (!confirm("Mark this project as complete? It will be moved to the archive.")) return;
+      let projs = fetchD(PROJ_KEY);
+      const project = projs.find(p => p.id === pid);
+      project.completed = true;
+      project.completedDate = new Date().toISOString();
+      saveD(PROJ_KEY, projs);
+      renderTasks();
+    };
+
+    window.reopenProject = (pid) => {
+      if (!confirm("Reopen this project? It will be moved back to active projects.")) return;
+      let projs = fetchD(PROJ_KEY);
+      const project = projs.find(p => p.id === pid);
+      project.completed = false;
+      delete project.completedDate;
+      saveD(PROJ_KEY, projs);
+      renderTasks();
+    };
+
+    // Project & Task Functions
+    window.deleteProject = (pid) => {
+      if (!confirm("Delete this entire project? This action cannot be undone.")) return;
+      saveD(PROJ_KEY, fetchD(PROJ_KEY).filter(p => p.id !== pid));
+      renderTasks();
+    };
+
+    window.addTask = (pid) => {
+      const input = document.getElementById(`in-${pid}`);
+      if (!input.value.trim()) return;
+      let projs = fetchD(PROJ_KEY);
+      projs.find(p => p.id === pid).tasks.push({ 
+        id: Date.now(), 
+        text: input.value, 
+        done: false 
+      });
+      saveD(PROJ_KEY, projs);
+      input.value = '';
+      renderTasks();
+    };
+
+    window.toggleTask = (pid, tid) => {
+      let projs = fetchD(PROJ_KEY);
+      const t = projs.find(p => p.id === pid).tasks.find(x => x.id === tid);
+      t.done = !t.done;
+      saveD(PROJ_KEY, projs);
+      renderTasks();
+    };
+
+    window.deleteTask = (pid, tid) => {
+      if (!confirm("Delete this task?")) return;
+      let projs = fetchD(PROJ_KEY);
+      const project = projs.find(p => p.id === pid);
+      project.tasks = project.tasks.filter(t => t.id !== tid);
+      saveD(PROJ_KEY, projs);
+      renderTasks();
+    };
+
+    // Render Tasks
+    function renderTasks() {
+      const container = document.getElementById("foldersContainer");
+      if (!container) return;
+      
+      let myProjs = fetchD(PROJ_KEY).filter(p => p.owner === user);
+      
+      // Apply filter
+      if (currentFilter === 'active') {
+        myProjs = myProjs.filter(p => !p.completed);
+      } else if (currentFilter === 'completed') {
+        myProjs = myProjs.filter(p => p.completed);
+      }
+      
+      if (myProjs.length === 0) {
+        let emptyMessage = '';
+        if (currentFilter === 'active') {
+          emptyMessage = `
+            <div class="empty-state">
+              <div class="icon">🎯</div>
+              <h3>No Active Projects</h3>
+              <p>Create a new project from the home page to get started!</p>
+            </div>
+          `;
+        } else if (currentFilter === 'completed') {
+          emptyMessage = `
+            <div class="empty-state">
+              <div class="icon">📦</div>
+              <h3>No Completed Projects</h3>
+              <p>Projects you mark as complete will appear here.</p>
+            </div>
+          `;
+        } else {
+          emptyMessage = `
+            <div class="empty-state">
+              <div class="icon">📋</div>
+              <h3>No Projects Yet</h3>
+              <p>Start by creating your first project!</p>
+            </div>
+          `;
+        }
+        container.innerHTML = emptyMessage;
+        return;
+      }
+
+      container.innerHTML = '';
+
+      myProjs.forEach(p => {
+        const doneCount = p.tasks.filter(t => t.done).length;
+        const progress = p.tasks.length ? Math.round((doneCount / p.tasks.length) * 100) : 0;
+        
+        if (!p.attachments) p.attachments = [];
+        
+        const card = document.createElement("div");
+        card.className = `folder ${p.completed ? 'completed' : ''}`;
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:flex-start">
+            <div style="display: flex; align-items: center; flex-wrap: wrap;">
+              <h4 style="margin-bottom: 3px; margin-right: 8px; font-size: 1rem;">${p.name}</h4>
+              ${p.completed ? '<span class="completed-badge">✓ Completed</span>' : ''}
+            </div>
+            <button class="delete-project-btn" onclick="deleteProject(${p.id})">&times;</button>
+          </div>
+
+          <div style="margin-top: 6px;">
+            <span class="badge ${p.prio}">${p.prio}</span>
+            ${p.completedDate ? `<span style="font-size: 0.7rem; color: var(--text-muted); margin-left: 8px;">Completed: ${new Date(p.completedDate).toLocaleDateString()}</span>` : ''}
+          </div>
+
+          <div style="display:flex; justify-content:space-between; margin-top:10px; margin-bottom:4px">
+            <span style="font-size:0.6rem; font-weight:bold; color:var(--text-muted)">PROGRESS</span>
+            <span style="font-size:0.75rem; font-weight:bold; color:var(--accent-primary)">${progress}%</span>
+          </div>
+
+          <div class="progress-container">
+            <div id="bar-${p.id}" class="progress-fill"></div>
+          </div>
+          
+          <div style="background:#f8fafc; padding:10px; border-radius:8px; margin:10px 0; border:1px dashed #cbd5e1">
+            <div class="attachment-header">
+              <p style="font-size:0.65rem; font-weight:bold; color:var(--text-muted); margin: 0;">ATTACHMENTS</p>
+              <span class="attachment-count">(${p.attachments.length} file${p.attachments.length !== 1 ? 's' : ''})</span>
+            </div>
+            
+            ${!p.completed ? `
+              <div class="upload-zone">
+                <input type="file" id="file-in-${p.id}" accept=".pdf,.zip,.doc,.docx,.txt,.jpg,.png">
+                <button class="btn" onclick="attachFile(${p.id})">Upload</button>
+              </div>
+            ` : ''}
+
+            <div class="attachment-list">
+              ${p.attachments.length > 0 ? 
+                p.attachments.map((file, index) => `
+                  <div class="attachment-item">
+                    <div class="attachment-info">
+                      <span class="file-icon">📎</span>
+                      <span class="file-name">${file.name}</span>
+                    </div>
+                    <div class="attachment-actions">
+                      <a href="${file.data}" download="${file.name}" class="download-btn">
+                        ⬇ Download
+                      </a>
+                      ${!p.completed ? `
+                        <button class="remove-file-btn" onclick="removeFile(${p.id}, ${index})">
+                          × Remove
+                        </button>
+                      ` : ''}
+                    </div>
+                  </div>
+                `).join('') 
+                : '<p class="no-files">No files attached yet</p>'
+              }
+            </div>
+          </div>
+
+          ${!p.completed ? `
+            <div style="display:flex; gap:5px; margin-top:10px">
+              <input type="text" id="in-${p.id}" placeholder="New task..." style="flex:1; padding: 8px 12px; font-size: 0.85rem;">
+              <button class="btn" onclick="addTask(${p.id})" style="padding:8px 12px; font-size:0.8rem">Add</button>
+            </div>
+          ` : ''}
+          
+          <ul class="task-list">
+            ${p.tasks.map(t => `
+              <li class="task-item ${t.done ? 'completed' : ''}">
+                <div class="task-content">
+                  <input type="checkbox" ${t.done ? 'checked' : ''} ${p.completed ? 'disabled' : ''} onclick="${p.completed ? '' : `toggleTask(${p.id}, ${t.id})`}">
+                  <span style="font-size: 0.85rem;">${t.text}</span>
+                </div>
+                ${!p.completed ? `
+                  <button class="delete-task-btn" onclick="deleteTask(${p.id}, ${t.id})">&times;</button>
+                ` : ''}
+              </li>
+            `).join('')}
+          </ul>
+
+          <div class="project-actions">
+            ${!p.completed ? `
+              <button class="complete-project-btn" onclick="completeProject(${p.id})">
+                ✓ Mark as Complete
+              </button>
+            ` : `
+              <button class="reopen-project-btn" onclick="reopenProject(${p.id})">
+                🔄 Reopen Project
+              </button>
+            `}
+          </div>
+        `;
+        
+        container.appendChild(card);
+
+        setTimeout(() => {
+          const bar = document.getElementById(`bar-${p.id}`);
+          if (bar) bar.style.width = progress + "%";
+        }, 10);
+      });
+    }
+
+    renderTasks();
+  </script>
+</body>
+</html>
